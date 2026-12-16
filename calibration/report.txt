@@ -1,0 +1,41 @@
+CALIBRATION (analysis, lead 0): 9638 reports on 12 dates, 2411 moderate-or-worse (25%)
+  FL285-405 (as in the data test): n=7387, AUC 0.712 (95% 0.667-0.750), top quartile holds 44% of moderate+ (random 25%)
+  FL220-410 (all levels): n=9638, AUC 0.712 (95% 0.671-0.748), top quartile holds 45% of moderate+ (random 25%)
+  by level:
+    400 hPa (FL240): n=1114, moderate+ 25%, AUC 0.706, median index of events 14.7 vs others 6.7
+    350 hPa (FL270): n=939, moderate+ 27%, AUC 0.732, median index of events 18.0 vs others 7.7
+    300 hPa (FL310): n=1816, moderate+ 27%, AUC 0.725, median index of events 15.0 vs others 7.2
+    250 hPa (FL350): n=3510, moderate+ 23%, AUC 0.726, median index of events 10.9 vs others 5.6
+    200 hPa (FL380): n=2259, moderate+ 25%, AUC 0.679, median index of events 9.5 vs others 5.5
+  by season (months):
+    01: n=967, AUC 0.729
+    02: n=835, AUC 0.629
+    03: n=1071, AUC 0.752
+    04: n=902, AUC 0.564
+    05: n=333, AUC 0.772
+    06: n=659, AUC 0.741
+    07: n=492, AUC 0.653
+    08: n=676, AUC 0.683
+    09: n=640, AUC 0.767
+    10: n=919, AUC 0.737
+    11: n=1014, AUC 0.647
+    12: n=1130, AUC 0.729
+
+CUT POINTS (index units, 1e-7 s-2): {"light": 5.0, "moderate": 12.0, "severe": 32.5}
+  rule: share of moderate-or-worse reports at or above the cut = 85% (light), 50% (moderate), 15% (severe)
+      cut    hit   miss falseA  corrN |   POD falseA%
+      5.0   2062    349   4222   3005 |   86%     67%
+     12.0   1188   1223   1595   5632 |   49%     57%
+     32.5    368   2043    245   6982 |   15%     40%
+  reports of severe (SEV/MOD-SEV/EXTM): 39; share at or above the 'severe' cut: 36%; above 'moderate' cut: 62%
+  category of each report group (share of reports in calm / light / moderate / severe):
+    moderate+ reports    14% / 36% / 34% / 15%
+    smooth/light reports 42% / 36% / 19% / 3%
+
+SKILL BY LEAD (same reports, forecast issued `lead` hours before): index read at the same cut points
+  lead   n   events   AUC (95% days-bootstrap)   top-quartile   POD at light / moderate / severe cut
+  +  0h  7387   1836   0.712 (0.667-0.750)           44%          85% / 46% / 12%
+  + 24h  3589    820   0.719 (0.680-0.746)           46%          81% / 48% / 14%
+  + 72h  3589    820   0.673 (0.625-0.714)           43%          74% / 39% /  6%
+  +120h  3589    820   0.633 (0.584-0.676)           37%          65% / 24% /  2%
+  (lead +0 on the six dates that have all leads: AUC 0.738, n=3589)

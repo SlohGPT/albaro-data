@@ -1,0 +1,79 @@
+# Albaro forecast job. Lives in the PUBLIC repo SlohGPT/albaro-data (main branch), so it runs on free minutes and needs no token
+# beyond the built-in GITHUB_TOKEN. It builds the tiles and force-pushes them as ONE fresh commit to the branch `gh-pages`,
+# which GitHub Pages serves. Contract: docs/spec/03-forecast-data.md in the albaro repo.
+name: forecast
+
+on:
+  schedule:
+    # GFS cycles start at 00, 06, 12, 18 UTC and the 0.25 degree files up to +120 h are complete on AWS about 3.5 h later.
+    - cron: "50 3,9,15,21 * * *"
+  workflow_dispatch:
+    inputs:
+      cycle:
+        description: "auto, or a cycle as YYYYMMDDHH (UTC)"
+        default: "auto"
+      force:
+        description: "publish even if this cycle is already live (true/false)"
+        default: "false"
+
+permissions:
+  contents: write     # push the gh-pages branch
+  actions: write      # re-enable this workflow each run (GitHub switches scheduled workflows off after 60 days without activity)
+
+concurrency:
+  group: forecast
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Previous run (for the one-cycle fallback)
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site-old
+          fetch-depth: 1
+        continue-on-error: true        # first run: the branch does not exist yet
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Build tiles
+        id: build
+        run: |
+          set +e
+          args=(--out site --cycle "${{ github.event.inputs.cycle || 'auto' }}" --wait-minutes 40)
+          [ -f site-old/manifest.json ] && args+=(--prev site-old)
+          [ "${{ github.event.inputs.force }}" = "true" ] && args+=(--force)
+          python -m albaro_forecast.run "${args[@]}"
+          code=$?
+          if [ $code -eq 3 ]; then echo "publish=false" >> "$GITHUB_OUTPUT"; exit 0; fi   # that cycle is already live
+          if [ $code -ne 0 ]; then exit $code; fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish (one orphan commit, force-pushed)
+        if: steps.build.outputs.publish == 'true'
+        run: |
+          cd site
+          touch .nojekyll
+          id=$(python -c "import json; print(json.load(open('manifest.json'))['run']['id'])")
+          git init -q -b gh-pages
+          git config user.name "albaro-forecast"
+          git config user.email "albaro-forecast@users.noreply.github.com"
+          git add -A
+          git commit -q -m "forecast $id"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
+          du -sh .
+
+      - name: Keep the schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/forecast.yml/enable" || true
