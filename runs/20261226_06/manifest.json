@@ -1,0 +1,81 @@
+{
+ "schema": 1,
+ "indexVersion": 1,
+ "run": {
+  "id": "20261226_06",
+  "time": "2026-12-26T06:00:00Z",
+  "generated": "2026-12-26T10:39:11Z"
+ },
+ "model": "NOAA GFS 0.25 degree",
+ "index": {
+  "name": "albaro-ti1",
+  "unit": "1e-7 s-2",
+  "scale": 2.0,
+  "note": "byte = round(index * scale), clipped to 255"
+ },
+ "grid": {
+  "cellDeg": 1.0,
+  "tileDeg": 30,
+  "cellsPerTile": 30,
+  "latMin": -90,
+  "lonMin": -180,
+  "rowOrder": "south-to-north",
+  "colOrder": "west-to-east"
+ },
+ "hours": {
+  "first": 0,
+  "last": 120,
+  "step": 3,
+  "count": 41
+ },
+ "levels": [
+  {
+   "hPa": 400,
+   "fl": 236
+  },
+  {
+   "hPa": 350,
+   "fl": 266
+  },
+  {
+   "hPa": 300,
+   "fl": 301
+  },
+  {
+   "hPa": 250,
+   "fl": 340
+  },
+  {
+   "hPa": 200,
+   "fl": 386
+  }
+ ],
+ "cutPoints": {
+  "light": 5.0,
+  "moderate": 12.0,
+  "severe": 32.5
+ },
+ "cutPointsByte": {
+  "light": 10,
+  "moderate": 24,
+  "severe": 65
+ },
+ "categories": [
+  "calm",
+  "light",
+  "moderate",
+  "severe"
+ ],
+ "confidence": {
+  "highUntilHour": 48,
+  "mediumUntilHour": 72
+ },
+ "tiles": {
+  "count": 432,
+  "bytes": 6708267,
+  "path": "tiles/{name}_{block}.bin",
+  "blockSteps": 8
+ },
+ "attribution": "Turbulence index computed by Albaro from NOAA GFS model data. Not endorsed by NOAA. Not an official forecast. Not for flight planning or operations.",
+ "path": "runs/20261226_06/"
+}
